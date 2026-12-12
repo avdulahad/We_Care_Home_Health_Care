@@ -1,0 +1,280 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  .card {
+    @apply rounded-2xl bg-white border border-slate-200 shadow-sm p-6;
+    color: #0f3d42;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-teal-700;
+  }
+  .label {
+    @apply flex items-center gap-1.5 text-sm font-medium text-slate-700 mb-1.5;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900
+      placeholder:text-slate-400 outline-none transition-colors
+      focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20;
+  }
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-xl bg-teal-600 px-5 py-2.5 text-sm font-medium text-white
+      transition-colors hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-xl bg-sky-50 border border-sky-200 px-4 py-2.5
+      text-sm font-medium text-sky-800 transition-colors hover:bg-sky-100;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-600
+      transition-colors hover:bg-slate-100;
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 rounded-xl bg-red-50 border border-red-200 px-4 py-2.5
+      text-sm font-medium text-red-700 transition-colors hover:bg-red-100;
+  }
+}
+
+body {
+  background-color: #eefafa;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+html.dark body {
+  background: #062d31;
+}
+
+html.dark .card {
+  background: #104548;
+  border-color: #1b6568;
+  color: #ecfeff;
+}
+
+html.dark .card h1,
+html.dark .card h2,
+html.dark .card h3,
+html.dark .card h4,
+html.dark .card p.font-medium,
+html.dark .card p.font-semibold,
+html.dark .card .text-slate-900,
+html.dark .card .text-slate-800 {
+  color: #f0fdfa;
+}
+
+html.dark .card .text-slate-700,
+html.dark .card .text-slate-600,
+html.dark .card .text-slate-500 {
+  color: #b7e1df;
+}
+
+html.dark .input {
+  background: #062d31;
+  border-color: #317b7c;
+  color: #ecfeff;
+}
+
+html.dark .label {
+  color: #d7f2f1;
+}
+
+html.dark .btn-ghost {
+  color: #b7e1df;
+}
+
+html.dark .btn-ghost:hover {
+  background: #105255;
+  color: #fff;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800 {
+  color: #f0fdfa;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-slate-500 {
+  color: #b7e1df;
+}
+
+html.dark .text-slate-400,
+html.dark .text-slate-300 {
+  color: #8fd3cf;
+}
+
+html.dark .text-teal-900,
+html.dark .text-teal-800,
+html.dark .text-teal-700 {
+  color: #b7e1df;
+}
+
+html.dark .text-teal-600,
+html.dark .text-teal-500,
+html.dark .text-teal-400,
+html.dark .text-teal-300 {
+  color: #7ee8e0;
+}
+
+html.dark .text-sky-900,
+html.dark .text-sky-800,
+html.dark .text-sky-700 {
+  color: #b7e1df;
+}
+
+html.dark .text-amber-900,
+html.dark .text-amber-800,
+html.dark .text-amber-700 {
+  color: #fcd34d;
+}
+
+html.dark .text-red-900,
+html.dark .text-red-800,
+html.dark .text-red-700 {
+  color: #fecaca;
+}
+
+html.dark .text-red-500 {
+  color: #fca5a5;
+}
+
+html.dark .text-emerald-700,
+html.dark .text-emerald-600 {
+  color: #86efac;
+}
+
+html.dark .bg-white,
+html.dark .bg-slate-50,
+html.dark .bg-slate-100 {
+  background-color: #104548;
+}
+
+html.dark [class*="bg-teal-50"] {
+  background-color: #105255;
+}
+
+html.dark [class*="bg-sky-50"] {
+  background-color: #105255;
+}
+
+html.dark [class*="bg-amber-50"] {
+  background-color: #5b4315;
+}
+
+html.dark [class*="bg-red-50"] {
+  background-color: #5b2525;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-100:hover {
+  background-color: #105255;
+}
+
+html.dark .hover\:bg-teal-50:hover,
+html.dark .hover\:bg-teal-50\/40:hover {
+  background-color: #105255;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  border-color: #317b7c;
+}
+
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: #317b7c;
+}
+
+/* Robo doctor (sign-in screen) */
+@keyframes robo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes robo-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes robo-wave {
+  0%, 50%, 100% { transform: rotate(10deg); }
+  10% { transform: rotate(85deg); }
+  20% { transform: rotate(45deg); }
+  30% { transform: rotate(85deg); }
+  40% { transform: rotate(50deg); }
+}
+@keyframes robo-heartbeat {
+  0%, 100% { transform: scale(1); }
+  12% { transform: scale(1.25); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.18); }
+}
+@keyframes robo-spark {
+  0% { opacity: 0; transform: translateY(0) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-26px) scale(1.1); }
+}
+
+.robo-doctor {
+  animation: robo-float 4.5s ease-in-out infinite;
+}
+
+.robo-doctor-image {
+  animation: robo-welcome 2.8s ease-in-out infinite;
+  transform-origin: 18% 44%;
+}
+
+@keyframes robo-welcome {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  18% { transform: rotate(-2deg) translateY(-3px); }
+  36% { transform: rotate(2deg) translateY(0); }
+  54% { transform: rotate(-1.5deg) translateY(-2px); }
+  72% { transform: rotate(1deg) translateY(0); }
+}
+
+.robo-wave-ring {
+  animation: robo-wave-ring 1.8s ease-out infinite;
+}
+
+.robo-wave-mark {
+  animation: robo-wave-mark 1.8s ease-in-out infinite;
+  transform-origin: bottom right;
+}
+
+@keyframes robo-wave-ring {
+  0% { opacity: 0.8; transform: scale(0.7); }
+  70%, 100% { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes robo-wave-mark {
+  0%, 100% { opacity: 0.4; transform: rotate(-12deg) translateY(0); }
+  35% { opacity: 1; transform: rotate(12deg) translateY(-5px); }
+  65% { opacity: 1; transform: rotate(-5deg) translateY(0); }
+}
+
+.robo-doctor:hover .robo-arm {
+  animation-duration: 0.7s;
+}
+
+.robo-eye {
+  transform-origin: center;
+  animation: robo-blink 4.2s ease-in-out infinite;
+}
+
+.robo-arm {
+  transform-origin: 12px 14px;
+  animation: robo-wave 2.6s ease-in-out infinite;
+}
+
+.robo-heart {
+  transform-origin: center;
+  animation: robo-heartbeat 1.6s ease-in-out infinite;
+}
+
+.robo-spark {
+  animation: robo-spark 2.2s ease-out infinite;
+}
+
+.robo-spark:nth-child(2) { animation-delay: 0.7s; }
+.robo-spark:nth-child(3) { animation-delay: 1.4s; }

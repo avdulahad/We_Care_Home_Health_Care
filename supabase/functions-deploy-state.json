@@ -1,0 +1,9 @@
+{
+  "projectId": "73616781",
+  "functions": {
+    "send-reminders": {
+      "hasChanged": false,
+      "hash": "e8eb5e9e543b7bbbc8d360a278b4f9357086248b67c05428608cef8ad3b5d5b0"
+    }
+  }
+}

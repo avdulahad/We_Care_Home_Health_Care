@@ -1,0 +1,6 @@
+{
+  "name": "CareSync",
+  "description": "Home healthcare nurse scheduling, medication & diet tracking, and guided AI symptom assessment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
