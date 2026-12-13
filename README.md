@@ -1,218 +1,151 @@
-# CareSync — Smart Nurse Scheduling & Home Healthcare Platform
-
-> **"When care is coordinated, confidence comes home."**
-
-**CareSync** is a full-stack home healthcare dispatch, clinical scheduling, and patient recovery platform. Built for post-discharge continuity, it connects patients, registered nurses, and medical directors through zero-conflict visit scheduling, synchronized medication plans, one-tap urgent nurse escalation, and a responsive multi-role operations portal.
-
----
-
-## Table of Contents
-
-1. [Why CareSync? (Problem vs. Solution)](#1-why-caresync-problem-vs-solution)
-2. [System Architecture & Data Flow](#2-system-architecture--data-flow)
-3. [Core Capabilities](#3-core-capabilities)
-4. [UI/UX & Accessibility Engineering](#4-uiux--accessibility-engineering)
-5. [Hackathon Rubric Alignment](#5-hackathon-rubric-alignment)
-6. [Tech Stack & Project Structure](#6-tech-stack--project-structure)
-7. [Quick Start & Deployment](#7-quick-start--deployment)
-8. [REST API Reference & Examples](#8-rest-api-reference--examples)
-9. [5-Minute Demo Walkthrough](#9-5-minute-demo-walkthrough)
-10. [Real-World Scalability Roadmap](#10-real-world-scalability-roadmap)
-
----
-
-## 1. Why CareSync? (Problem vs. Solution)
-
-Hospital discharge is one of the highest-risk transitions in healthcare. When home nursing schedules, medication changes, and urgent symptom escalations live across disconnected phone calls and spreadsheets, patients miss critical care windows and avoidable readmissions climb.
-
-| Friction Point | Traditional Home Care | CareSync Platform |
-| :--- | :--- | :--- |
-| **Nurse Scheduling** | Manual phone trees, double-booked shifts, and slow rescheduling | **Smart Conflict Engine** checks nurse shift matrices live and suggests open alternative slots automatically |
-| **Urgent Escalation** | Patients wait on generic clinic hold lines without nurse context | **Emergency Alert Dispatch** routes location and symptom alerts straight to the patient's most recently assigned nurse |
-| **Medication Tracking** | Paper discharge sheets that go stale after day one | **Synced Care Plans** link Admin updates directly to the patient's interactive daily checklist |
-| **Coordinator Workflow** | Cluttered tables that break on tablets and phones | **6-Section Responsive Admin Workspace** with a drag-and-drop nurse priority queue |
-| **Theme & Readability** | Low-contrast overlays that strain older patients or night-shift staff | **Dual-Theme Deep-Teal System** engineered for legible contrast in both Light and Dark modes |
-
----
-
-## 2. System Architecture & Data Flow
-
-CareSync runs as a unified Node.js + Express full-stack application (`server.ts`) serving both the REST API and the React 19 Vite client on port `3000`.
-
-```mermaid
-flowchart LR
-    UI["React 19 + Tailwind CSS v4 Client"] -->|REST JSON| API["Express API Server (server.ts)"]
-    API --> Conflict["Conflict & Alt-Slot Resolver"]
-    API --> Guard["60s Emergency Cooldown & Nurse Lookup"]
-    API --> Roster["Drag-and-Drop Priority & Shift Matrix"]
-    Conflict --> Store[("JSON Store\ndata/caresync-store.json")]
-    Guard --> Store
-    Roster --> Store
-    API -->|Optional RESEND_API_KEY| Resend["Resend Email Dispatch\n(Demo Fallback: logged_demo)"]
-```
-
-### Key Architectural Decisions
-- **Zero-Blocker Hackathon & Demo Execution**: Pre-seeded with realistic nurses, hospital partners, bookings, announcements, and care plans on first boot (`data/caresync-store.json`), requiring zero external database or API keys to run end-to-end.
-- **Graceful Email Pipeline**: If `RESEND_API_KEY` is configured, booking confirmations and emergency alerts dispatch real emails via Resend; if omitted, the system cleanly records `logged_demo` in the tracking ledger without interrupting any workflow.
-- **Role-Aware Experience**: Supports instant switching across **Patient Portal**, **Nurse Staff**, and **Doctor / Admin** personas from the sign-in screen.
-
----
-
-## 3. Core Capabilities
-
-### A. Pre-Auth Sign-In & Interactive Robo-Doc Assistant
-- Full-bleed home healthcare photography backdrop paired with a measured deep-teal contrast scrim.
-- Quick-select role presets (**Patient Portal**, **Nurse Staff**, **Doctor / Admin**) for rapid testing and demonstrations.
-- **Animated Robo-Doc SVG Assistant** positioned beside the sign-in card with a waving welcome hand gesture, pulsing heart telemetry, and interactive workflow tips on click.
-
-### B. Home Command Hub (`Home`)
-- **Home Healthcare Editorial Slider**: 4 high-resolution scenes covering post-operative recovery, medication reconciliation, mobility rehab, and telecare, with eager first-slide loading, auto-rotation, arrow/dot controls, and readable scrim captions.
-- **Quick-Link Action Bar**: Single-tap shortcuts to **Book a Visit**, **My Bookings**, **Admin Portal**, **Our Mission**, and **Emergency Alert**.
-- **Animated Clinical Network Impact**: Counting metric buttons (*Certified Nurse Teams*, *Partner Institutions*, *Patients Supported*) using `tabular-nums` that expand on click to show specialty and hospital partner breakdowns.
-- **Clinical Announcements**: Live feed where doctors and coordinators publish operational updates (`POST /api/announcements`).
-- **Emergency Nurse Dispatch Modal**: Captures patient location and symptoms, enforces a **60-second anti-spam cooldown** per patient, displays a prominent **911 reminder** for life-threatening situations, and dispatches the alert to the nurse linked to the patient's latest active booking.
-
-### C. Smart Visit Scheduler (`Book a Visit`)
-- Select care service type, home address, preferred date, time window (`08:00 AM` – `06:00 PM`), and preferred clinician ordered by Admin dispatch priority.
-- **Automatic Conflict Detection**: Submitting a booked nurse/slot returns `HTTP 409` along with up to 4 verified **Smart Alternative Slots** for the same date, each bookable in one click.
-
-### D. Patient Visit Ledger & Care Plan (`My Bookings`)
-- Filter visits by `All`, `Confirmed`, `Pending`, `Completed`, or `Cancelled`.
-- Inspect assigned nurse details, reminder delivery status, and cancel visits with an optional reason.
-- **Interactive Medication Checklist**: Check off daily prescribed doses (`PATCH /api/care-plans/:id/toggle-med`) synced with the Admin Care Plans editor.
-
-### E. Responsive Admin Workspace (`Admin`)
-Organized into a 6-tab switcher so desktop, tablet, and mobile screens remain structured and scannable:
-1. **Nurse Availability**: Real-time shift matrix to toggle individual time windows open or closed per nurse.
-2. **Booking Requests**: Approve pending visits, reassign nurses, mark visits complete, or cancel.
-3. **Daily Schedule**: Chronological dispatch view filterable by clinician.
-4. **Nurse Team (Drag-and-Drop Priority Queue)**: Compact nurse rows with native HTML5 drag-and-drop handles and accessible up/down buttons (`PUT /api/nurses/reorder`), plus an **Onboard Registered Nurse** modal.
-5. **Care Plans**: View active patient care plans and push new medications directly to patient checklists.
-6. **Recent Activity**: Chronological audit trail covering bookings, shift edits, roster reorders, announcements, and emergency alerts.
-
-### F. Mission & Interactive Pillars (`About`)
-- Centers on CareSync's clinical motto: *"When care is coordinated, confidence comes home."*
-- Interactive 4-pillar architecture cards (*Zero-Conflict Nurse Dispatch*, *Direct Clinical Escalation*, *Unified Medication & Recovery Plans*, *Built for Real Clinical Workflows*) with verified contrast on hover and selection in both themes.
-
----
-
-## 4. UI/UX & Accessibility Engineering
-
-- **Ordered Single-Row Top Bar**: `Home` → `Book a Visit` → `My Bookings` → `Admin` → `About`, paired with Light/Dark toggle and Sign Out.
-- **Class-Based Dual Theme (`@custom-variant dark`)**: Pale-teal light background (`#f0faf8`) and deep obsidian-teal dark mode (`#041517`) with explicit light/dark surface and text pairings (zero `!important` color overrides).
-- **Floating Contact Doctor Widget**: Accessible from every screen (including sign-in) with direct **Call**, **Email**, **WhatsApp**, a **Callback Request** form logged to Admin Activity, and a 911 disclaimer.
-- **Motion & Typography**: Respects `prefers-reduced-motion`, enforces `tabular-nums` (`JetBrains Mono`) on counters and schedules, and pairs `Plus Jakarta Sans` headings with `DM Sans` body copy.
-
----
-
-## 5. Hackathon Rubric Alignment
-
-| Evaluation Area | How CareSync Delivers |
-| :--- | :--- |
-| **Problem Understanding, Solution & Innovation** | Solves post-discharge home-care fragmentation with smart alternative slot resolution, latest-nurse emergency routing, and synced patient-admin medication checklists. |
-| **Functionality & Technical Implementation** | Full-stack TypeScript + Express + React 19 architecture with 11 live REST endpoints, persistent JSON store, rate-limited emergency dispatch, and optional Resend email delivery. |
-| **UI/UX & User Experience** | Deep-teal visual hierarchy, dual-theme contrast discipline, responsive 6-section Admin switcher, draggable nurse roster, animated Robo-Doc onboarding, and custom brand favicon. |
-| **Real-World Potential & Scalability** | Clean domain models (`src/types.ts`) and modular API routes ready to swap file storage for PostgreSQL/Cloud SQL or Firestore without rewriting frontend workflows. |
-
----
-
-## 6. Tech Stack & Project Structure
-
-- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
-- **Backend**: Node.js, Express 4 (`server.ts`), `dotenv`, `tsx`
-- **Storage & Assets**: File-backed JSON store (`data/caresync-store.json`), local generated healthcare photography (`src/assets/images/`), custom SVG brand favicon (`public/favicon.svg`)
-
-```text
-├── index.html                        # Fonts, SEO meta tags, CareSync favicon
-├── public/favicon.svg                # Teal rounded-square heart-pulse logo
-├── server.ts                         # Express server, Vite middleware, REST APIs
-├── src/
-│   ├── App.tsx                       # App shell, dual-theme toggle, auth & navigation
-│   ├── index.css                     # Tailwind v4 @custom-variant dark & animations
-│   ├── types.ts                      # Shared TypeScript interfaces
-│   ├── assets/images/                # Local home-healthcare photography
-│   └── components/
-│       ├── SignInView.tsx            # Backdrop photo, role presets, Robo-Doc assistant
-│       ├── TopBar.tsx                # Ordered navigation, theme switcher, sign out
-│       ├── HomeView.tsx              # Slider, quick links, counters, announcements, SOS
-│       ├── BookVisitView.tsx         # Scheduling form & smart alternative slot engine
-│       ├── MyBookingsView.tsx        # Visit ledger, cancellation & med checklist
-│       ├── AdminView.tsx             # 6-tab workspace & draggable nurse priority list
-│       ├── AboutView.tsx             # Mission, motto & interactive clinical pillars
-│       └── ContactDoctorWidget.tsx   # Floating physician call/email/callback panel
-└── package.json
-```
-
----
-
-## 7. Quick Start & Deployment
-
-### Local Development
-```bash
+CareSync — AI-Powered Home Healthcare & Nurse Scheduling Platform
+"When care is coordinated, confidence comes home."
+CareSync is a full-stack home healthcare scheduling, clinical communication, and patient recovery platform. It connects patients, home-care nurses, and doctors through zero-conflict nurse dispatch, AI-assisted symptom guidance, an interactive Care Chat assistant, an OCR Prescription & Medical Report Reader, synchronized medication and diet plans, and automated appointment email notifications.
+Table of Contents
+Key Features
+Architecture & Data Flow
+AI Technologies Used
+Tech Stack & Project Structure
+Getting Started
+Environment Variables
+Server API Reference
+Security, Privacy & Clinical Safety
+Available Scripts
+1. Key Features
+Home Command Hub
+Homecare Showcase & Quick Navigation: Editorial photo slider, animated network impact metrics, live clinical announcements, and single-click navigation across every patient and doctor workflow.
+One-Tap Emergency Alert: Sends an urgent alert with optional location and symptom notes to the patient's most recently assigned nurse (with a 60-second anti-spam cooldown and prominent 911 guidance).
+Light & Dark Theme + Floating Actions: System-wide dual theme and quick-access Care Chat and Contact the Doctor floating buttons.
+AI Prescription & Medical Report Reader
+Drag-and-Drop Medical Upload: Supports PDF, JPG, JPEG, and PNG documents up to 10 MB with client and server validation (MIME type + file signature check).
+OCR Text Extraction: Extracts readable text from scanned prescriptions, lab panels, and discharge notes, with a collapsible OCR viewer and one-click copy.
+Plain-Language AI Summary & Terminology Glossary: Translates clinical abbreviations and jargon into clear, patient-friendly language while explicitly flagging blurry or unreadable fields instead of guessing.
+Editable Medicine Table & Daily Reminders: Organizes extracted medicines (Name, Dosage, Frequency, Duration, Instructions, Clarity), lets patients review and correct details, and toggles daily reminder times.
+Follow-Up Detection & One-Click Booking: Detects explicit follow-up dates and suggested homecare services to prefill Book a Visit.
+Consent-Gated Privacy: Uploaded prescriptions and medical reports stay private by default and are never attached to notification emails; patients choose whether to share a report with their assigned care team inside the authenticated dashboard.
+AI Care Chat Assistant
+Streaming Conversational Guidance: Real-time Server-Sent Events (SSE) chat powered by Google Gemini (gemini-4-hydrogen).
+Context-Aware Help: Explains CareSync nursing services, helps patients pick a suitable visit, shares home-visit preparation checklists, and walks through the patient's own doctor-provided medications and diet plan (Foods to eat / Foods to avoid).
+Bilingual AI Symptom Assessment (English / اردو)
+Guided Intake: Collects symptom categories, descriptions, duration, severity, and emergency red flags.
+Triage & Follow-Up Q&A: Returns structured next-step guidance, clarifying questions, recommended care options, and urgent 911 / 1122 escalation instructions without making diagnoses or prescribing medicines.
+Zero-Conflict Nurse Scheduling & Patient Portal
+Smart Slot Resolution: Computes real nurse availability across weekly shifts, approved time off, travel buffers, and existing visits—and suggests alternative dates/times when a window is full.
+Patient Visit Management (My Bookings): View confirmed/pending visits with appointment reference numbers (CS-XXXXXXXX), reschedule or cancel visits, and review doctor-prescribed medications and diet plans.
+Automated Nurse & Patient Email Notifications
+Lifecycle Triggers: Automatically dispatches idempotent emails on:
+Booking Created: Sends assignment details + dashboard link to the nurse and confirmation details to the patient.
+Confirmed / Rejected / Completed: Notifies the patient of status updates.
+Cancelled / Rescheduled: Notifies both the patient and the assigned nurse.
+Duplicate Prevention & Graceful Delivery: Uses per-event idempotency keys so duplicate emails are never sent, and falls back to console + in-app Emails & Docs preview logging when SMTP credentials are not configured—ensuring appointments are never lost if email delivery fails.
+Doctor / Care Operations Dashboard
+Role-gated workspace (DoctorGate) with 7 tabs:
+Availability — Live nurse status per service and date (Available, Busy, Off duty).
+Requests — Assign nurses, confirm, reject, reschedule, or mark visits completed.
+Schedule — Chronological daily appointment view with status updates.
+Nurse Team — Manage nurses, schedules, time off, and on-duty toggles.
+Care Plans — Add doctor-prescribed medications and diet plan items linked to patient bookings.
+Emails & Docs — Live email notification delivery log and patient-consented medical reports.
+Activity — Chronological operational audit feed.
+2. Architecture & Data Flow
+CareSync runs as a unified Node.js + Express (server.ts) full-stack application serving the REST/SSE backend routes and the React + Vite frontend on port 3000.
+Diagram
+Mermaid diagram
+Zero-Blocker Local Mode: If VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY are omitted or unreachable, src/lib/supabase.ts seamlessly falls back to src/lib/mockSupabase.ts, a localStorage-persisted store pre-seeded with services, 8 nurses, weekly shifts, sample schedules, and announcements.
+Default Doctor Access Code (Local Mode): CARESYNC-DOCTOR (unlocks the Admin workspace from DoctorGate).
+3. AI Technologies Used
+All AI features run server-side inside server.ts using Google Gemini (gemini-4-hydrogen) via the official @google/genai TypeScript SDK (your GEMINI_API_KEY never reaches the browser).
+Feature	Endpoint	AI Technology & Pattern	What It Does
+AI Prescription & Medical Report Reader	POST /api/read-medical-document	Multimodal Document & Vision OCR (inlineData) + Structured JSON Schema (responseSchema)	Reads uploaded PDF, JPG, JPEG, and PNG files in memory for OCR transcription, plain-language explanation, medical glossary translation, editable medicine tables, lab findings, and follow-up date detection.
+AI Care Chat Assistant	POST /api/chat	Server-Sent Events (SSE) Streaming (generateContentStream) + Context Grounding	Streams real-time answers grounded in CareSync's nursing services, the patient's active bookings, and doctor-provided medications and diet plans.
+Bilingual Symptom Assessment	POST /api/symptom-assessment	Structured JSON Schema (responseSchema) + Multilingual Prompting (en / ur)	Guides patients in English or Urdu through symptom intake, urgency tiers, clarifying questions, and next-step care options.
+Safety & Clinical Guardrails
+System-Instruction Guardrails: Every AI endpoint enforces strict clinical rules prohibiting diagnoses or medication/dosage prescriptions.
+No-Guessing OCR Policy: Blurry, cut-off, or ambiguous text in uploaded documents is explicitly flagged as Uncertain / Unclear instead of fabricated.
+Emergency Red-Flag Escalation: High-risk symptoms trigger immediate 911 / 1122 emergency care instructions.
+4. Tech Stack & Project Structure
+Frontend: React 18, TypeScript, Vite 7, Tailwind CSS 3, Lucide React
+Backend: Node.js 22, Express 5 (server.ts), @google/genai, nodemailer, tsx
+Database & Auth: Supabase (@supabase/supabase-js) with automatic local fallback
+Text
+├── .env.example                      # Environment variable template
+├── index.html                        # App entry HTML & favicon
+├── metadata.json                     # App capabilities metadata
+├── package.json                      # Scripts & dependencies
+├── server.ts                         # Express server, Vite dev middleware, Gemini & email routes
+├── supabase/
+│   ├── functions/send-reminders/     # Edge function for 24h reminder emails
+│   └── migrations/                   # PostgreSQL schema, RPCs, and RLS policies
+└── src/
+    ├── App.tsx                       # App shell, navigation, dark mode, floating actions
+    ├── index.css                     # Tailwind utilities & dark-theme styling
+    ├── lib/
+    │   ├── careSyncBridge.ts         # Idempotent email client & consent-gated report helpers
+    │   ├── format.ts                 # Date/time formatting utilities
+    │   ├── mockSupabase.ts           # Full local fallback DB + RPC engine
+    │   ├── supabase.ts               # Resilient Supabase client with fallback proxy
+    │   └── types.ts                  # Shared TypeScript interfaces
+    └── components/
+        ├── AboutPage.tsx             # Mission & clinical pillars
+        ├── AdminDashboard.tsx        # 7-tab doctor/care operations dashboard
+        ├── AuthScreen.tsx            # Sign-in & sign-up screen
+        ├── BookingDetail.tsx         # Confirmation receipt & email status preview
+        ├── CareChatAssistant.tsx     # Streaming AI patient chat assistant
+        ├── DoctorGate.tsx            # Clinic access code verification
+        ├── HomePage.tsx              # Slider, quick links, metrics, emergency alert
+        ├── MedicalReportReader.tsx   # OCR report reader, medicine table, reminders & consent
+        ├── MedicationManager.tsx     # Doctor medication & diet plan editor
+        ├── MyBookings.tsx            # Patient visits, rescheduling, cancellation, care plans
+        ├── MyMedications.tsx         # Patient medication checklist view
+        ├── NurseManager.tsx          # Nurse roster, schedules & leave management
+        ├── PatientBooking.tsx        # 4-step nurse visit booking flow
+        └── SymptomAssessment.tsx     # Bilingual guided symptom assessment
+5. Getting Started
+Prerequisites
+Node.js 20+ (Node 22 recommended)
+A Google Gemini API key from Google AI Studio
+Installation & Local Development
+Bash
 npm install
+cp .env.example .env
+Add your GEMINI_API_KEY to .env (or in Settings > Secrets if running in AI Studio), then start the full-stack server:
+Bash
 npm run dev
-```
-The Express + Vite dev server starts at `http://localhost:3000`.
-
-### Typecheck & Production Build
-```bash
-npm run lint    # Runs tsc --noEmit
-npm run build   # Builds optimized Vite bundle into dist/
+Open http://localhost:3000 in your browser.
+Production Build & Start
+Bash
+npm run build
 NODE_ENV=production npm start
-```
-
-### Optional Environment Variables
-| Variable | Default | Purpose |
-| :--- | :--- | :--- |
-| `PORT` | `3000` | HTTP server port |
-| `RESEND_API_KEY` | *(unset)* | Enables live outbound email delivery for confirmations and emergency nurse alerts |
-| `REMINDER_FROM_EMAIL` | `CareSync <onboarding@resend.dev>` | Verified Resend sender address |
-
----
-
-## 8. REST API Reference & Examples
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/api/bootstrap` | Loads priority-sorted nurses, bookings, announcements, care plans, activity log, emergencies, and impact counts |
-| `POST` | `/api/bookings` | Creates a visit; returns `409` with `alternatives[]` if nurse/slot is unavailable |
-| `PATCH` | `/api/bookings/:id` | Updates status (`confirmed`, `completed`, `cancelled`) or reassigns nurse |
-| `POST` | `/api/nurses` | Onboards a new nurse to the roster and increments team count |
-| `PUT` | `/api/nurses/reorder` | Saves reordered nurse `priorityOrder` from drag-and-drop |
-| `PATCH` | `/api/nurses/:id/availability` | Toggles a shift slot (`08:00 AM` – `06:00 PM`) open or off |
-| `POST` | `/api/announcements` | Publishes a clinical or scheduling notice |
-| `POST` | `/api/emergency` | Sends urgent alert to latest assigned nurse (enforces 60s cooldown) |
-| `POST` | `/api/care-plans` | Adds a medication entry to a patient's care plan |
-| `PATCH` | `/api/care-plans/:id/toggle-med` | Toggles today's dose completion state |
-| `POST` | `/api/contact-doctor` | Records a physician callback request in the activity feed |
-
-#### Example: Smart Conflict Response (`POST /api/bookings` → `409 Conflict`)
-```json
-{
-  "error": "Sarah Jenkins, RN is unavailable at 10:30 AM on 2026-12-12.",
-  "alternatives": [
-    { "nurseId": "nurse-3", "nurseName": "Amara Okafor, RN", "timeSlot": "10:30 AM" },
-    { "nurseId": "nurse-4", "nurseName": "Daniel Chen, RN", "timeSlot": "08:00 AM" }
-  ]
-}
-```
-
----
-
-## 9. 5-Minute Demo Walkthrough
-
-1. **Sign In**: Select **Patient Portal**, observe the waving Robo-Doc assistant, and click **Continue to CareSync**.
-2. **Home Hub**: Cycle through the home-care image slider, click the **Clinical Network Impact** counters to inspect hospital partners, and test **Emergency Alert** to watch an urgent dispatch log immediately.
-3. **Conflict Resolution**: Open **Book a Visit**, keep **Sarah Jenkins, RN** at **10:30 AM** for today, submit to trigger conflict detection, and click a suggested **Smart Alternative Slot** to confirm in one tap.
-4. **Medication Sync**: Open **My Bookings** and toggle a daily dose on the Medication & Care Plan checklist.
-5. **Admin Operations**: Open **Admin**, toggle a nurse's shift window in **Nurse Availability**, drag rows in **Nurse Team** to reprioritize dispatch order, and inspect the **Recent Activity** audit trail.
-6. **Dual-Theme Verification**: Toggle **Light / Dark** in the top bar and visit **About** to inspect high-contrast interactive cards across both modes.
-
----
-
-## 10. Real-World Scalability Roadmap
-
-- **Managed Relational / Cloud Persistence**: Swap `data/caresync-store.json` in `server.ts` for PostgreSQL (Cloud SQL) or Firestore with role-based security rules.
-- **Multi-Channel Notifications**: Extend the Resend email hook with Twilio SMS and push notifications for 1-hour pre-visit arrival reminders.
-- **Route & Zone Optimization**: Integrate geospatial travel-time clustering across nurse zones (`Northside`, `Westwood`, `Downtown`, `Eastgate`, `Highland Park`) to minimize transit gaps between home visits.
-- **EHR / FHIR Interoperability**: Connect hospital discharge summaries via HL7 FHIR `CarePlan` and `MedicationRequest` resources.
+6. Environment Variables
+Never commit .env files or secrets to version control. Configure secrets in .env locally or in Settings > Secrets when deploying.
+Variable	Required	Default	Description
+GEMINI_API_KEY	Yes (for AI features)	—	Server-side key for Care Chat, Symptom Assessment, and Report Reader
+PORT	No	3000	HTTP server port
+APP_URL	No	Request origin	Base URL used inside nurse & patient notification email links
+SMTP_HOST	No	(console preview)	SMTP hostname (e.g., smtp.gmail.com)
+SMTP_PORT	No	587	SMTP port (587 for STARTTLS, 465 for SSL)
+SMTP_SECURE	No	false	Set true for port 465
+SMTP_USER	No	—	SMTP username / email address
+SMTP_PASS	No	—	SMTP password or Gmail App Password
+SMTP_FROM	No	CareSync <noreply@caresync.health>	Sender display name and address
+VITE_SUPABASE_URL	No	(local fallback)	Supabase project URL (https://<ref>.supabase.co)
+VITE_SUPABASE_ANON_KEY	No	(local fallback)	Supabase public anon key
+7. Server API Reference
+Method	Endpoint	Purpose
+POST	/api/symptom-assessment	Bilingual (en / ur) guided symptom triage returning structured JSON guidance
+POST	/api/chat	SSE streaming AI assistant grounded in CareSync services and patient care context
+POST	/api/read-medical-document	Validates PDF/JPG/PNG uploads and extracts OCR text, summary, medicines, labs & follow-ups
+POST	/api/notifications/appointment	Dispatches idempotent nurse and patient emails for booking lifecycle events
+GET	/api/notifications/log	Returns recent server-side email delivery statuses and previews
+8. Security, Privacy & Clinical Safety
+Server-Only Secrets: GEMINI_API_KEY and SMTP credentials stay strictly inside server.ts and are never exposed to client bundles.
+Strict Upload Validation: Uploaded documents are checked for file extension, MIME type, 10 MB max size, and binary file magic bytes (%PDF-, JPEG, PNG) in memory without writing files to disk.
+Privacy by Default: Medical documents and prescriptions are never attached to nurse notification emails; nurses can view reports in the dashboard only when the patient explicitly grants consent.
+Clinical Guardrails: AI Symptom Assessment, Care Chat, and Report Reader never diagnose diseases, prescribe medications, or guess illegible prescription details—they highlight uncertain fields and instruct patients to consult a licensed doctor/pharmacist or call 911 for emergencies.
+9. Available Scripts
+Command	Description
+npm run dev	Starts the Express + Vite full-stack dev server on port 3000
+npm run build	Builds the production React bundle into dist/
+NODE_ENV=production npm start	Serves the production API and built dist/ bundle via server.ts
+npm run lint	Runs ESLint across the project
+npm run typecheck	Runs TypeScript type checking (tsc --noEmit)
