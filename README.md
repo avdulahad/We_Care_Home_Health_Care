@@ -71,11 +71,54 @@
 CareSync runs as a unified Node.js + Express (`server.ts`) full-stack application serving the REST/SSE backend routes and the React + Vite frontend on port `3000`.
 
 ```mermaid
-flowchart LR
-    Client["React 18 + TypeScript + Tailwind CSS"] -->|/api/* JSON & SSE| Server["Express 5 Server (server.ts)"]
-    Server -->|@google/genai| Gemini["Google Gemini API"]
-    Server -->|Nodemailer| Mail["SMTP / Console Preview Outbox"]
-    Client -->|Auth, Scheduling, Care Plans| Data["Supabase Client (with Automatic Local Fallback Store)"]
+flowchart TB
+    subgraph Client["Frontend SPA — React 18 + TypeScript + Vite + Tailwind CSS"]
+        direction LR
+        subgraph PatientUI["Patient Portal"]
+            HP["HomePage & Emergency Alert"]
+            SA["SymptomAssessment (EN / UR)"]
+            CC["CareChatAssistant (SSE)"]
+            MR["MedicalReportReader (OCR)"]
+            PB["PatientBooking & MyBookings"]
+        end
+        subgraph DoctorUI["Doctor & Operations Portal"]
+            DG["DoctorGate"]
+            AD["AdminDashboard (7 Tabs)"]
+            NM["NurseManager & MedicationManager"]
+        end
+        subgraph ClientData["Resilient Data & Notification Bridge"]
+            SB["src/lib/supabase.ts (Proxy)"]
+            MS["src/lib/mockSupabase.ts (localStorage Fallback)"]
+            CB["src/lib/careSyncBridge.ts (Idempotent Bridge)"]
+        end
+    end
+
+    subgraph Server["Backend — Node.js 22 + Express 5 (server.ts :3000)"]
+        direction TB
+        DOC["POST /api/read-medical-document<br/>MIME + Magic-Byte Validation"]
+        CHAT["POST /api/chat<br/>Context-Grounded SSE Stream"]
+        SYMP["POST /api/symptom-assessment<br/>Clinical Guardrails + Triage"]
+        MAILAPI["POST /api/notifications/appointment<br/>GET /api/notifications/log"]
+    end
+
+    subgraph Services["AI, Messaging & Persistence Layer"]
+        direction TB
+        GEMINI["Google Gemini API (gemini-4-hydrogen)<br/>@google/genai · Multimodal OCR · JSON Schema · SSE"]
+        SMTP["Nodemailer Dispatch<br/>SMTP Server or Console/In-App Outbox"]
+        SUPA["Supabase PostgreSQL + Auth<br/>RLS + RPCs + send-reminders Edge Function"]
+    end
+
+    CC -->|"SSE Stream"| CHAT
+    SA -->|"JSON"| SYMP
+    MR -->|"Base64 PDF/JPG/PNG"| DOC
+    PB & AD -->|"Lifecycle Events"| CB -->|"JSON"| MAILAPI
+
+    PatientUI & DoctorUI --> SB
+    SB -->|"Configured"| SUPA
+    SB -.->|"Offline / Unconfigured Fallback"| MS
+
+    DOC & CHAT & SYMP -->|"@google/genai"| GEMINI
+    MAILAPI -->|"Idempotent Dispatch"| SMTP
 ```
 
 - **Zero-Blocker Local Mode**: If `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` are omitted or unreachable, `src/lib/supabase.ts` seamlessly falls back to `src/lib/mockSupabase.ts`, a `localStorage`-persisted store pre-seeded with services, 8 nurses, weekly shifts, sample schedules, and announcements.
